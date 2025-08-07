@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>TradeAutomatizado | Central de Robôs</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      color: #ffffff;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Animated background particles */
+    .particles {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .particle {
+      position: absolute;
+      width: 2px;
+      height: 2px;
+      background: #00ff88;
+      border-radius: 50%;
+      animation: float 8s infinite linear;
+      opacity: 0.3;
+    }
+
+    @keyframes float {
+      0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+      10% { opacity: 0.3; }
+      90% { opacity: 0.3; }
+      100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+    }
+
+    /* Main content wrapper */
+    .content-wrapper {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Hero Section */
+    .hero {
+      text-align: center;
+      padding: 80px 20px 40px;
+      background: radial-gradient(ellipse at center, rgba(0,255,136,0.1) 0%, transparent 70%);
+      position: relative;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M 10 0 L 0 0 0 10" fill="none" stroke="rgba(0,255,136,0.1)" stroke-width="1"/></pattern></defs><rect width="100" height="100" fill="url(%23grid)"/></svg>');
+      opacity: 0.3;
+      animation: gridMove 20s linear infinite;
+    }
+
+    @keyframes gridMove {
+      0% { transform: translate(0, 0); }
+      100% { transform: translate(10px, 10px); }
+    }
+
+    .hero-title {
+      font-size: clamp(2.5rem, 8vw, 4.5rem);
+      font-weight: 900;
+      background: linear-gradient(135deg, #00ff88 0%, #00d4ff 50%, #0099ff 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 20px;
+      text-shadow: 0 0 30px rgba(0,255,136,0.3);
+      animation: titleGlow 3s ease-in-out infinite alternate;
+    }
+
+    @keyframes titleGlow {
+      0% { filter: brightness(1); }
+      100% { filter: brightness(1.2); }
+    }
+
+    .hero-subtitle {
+      font-size: clamp(1.1rem, 3vw, 1.4rem);
+      font-weight: 600;
+      margin-bottom: 15px;
+      color: #e0e6ed;
+      line-height: 1.4;
+    }
+
+    .hero-description {
+      font-size: clamp(1rem, 2.5vw, 1.2rem);
+      color: #b0bec5;
+      max-width: 800px;
+      margin: 0 auto 40px;
+      line-height: 1.6;
+    }
+
+    /* Card System */
+    .product-card {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(0, 255, 136, 0.2);
+      border-radius: 24px;
+      padding: 40px;
+      margin: 40px auto;
+      max-width: 1200px;
+      box-shadow: 
+        0 8px 32px rgba(0, 0, 0, 0.3),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .product-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(0,255,136,0.1), transparent);
+      transition: left 0.8s;
+    }
+
+    .product-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 
+        0 20px 60px rgba(0, 0, 0, 0.4),
+        0 0 40px rgba(0, 255, 136, 0.2);
+      border-color: rgba(0, 255, 136, 0.4);
+    }
+
+    .product-card:hover::before {
+      left: 100%;
+    }
+
+    .product-grid {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 40px;
+      align-items: center;
+    }
+
+    .product-image {
+      width: 100%;
+      border-radius: 16px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+      transition: transform 0.4s ease;
+    }
+
+    .product-image:hover {
+      transform: scale(1.05) rotateY(5deg);
+    }
+
+    .product-info h2 {
+      font-size: 2.2rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #00ff88, #00d4ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 20px;
+    }
+
+    .product-info p {
+      font-size: 1.1rem;
+      line-height: 1.7;
+      color: #e0e6ed;
+      margin-bottom: 15px;
+    }
+
+    /* Price styling */
+    .price-container {
+      background: rgba(0, 255, 136, 0.1);
+      border: 1px solid rgba(0, 255, 136, 0.3);
+      border-radius: 16px;
+      padding: 20px;
+      margin: 25px 0;
+    }
+
+    .price-old {
+      color: #ff6b6b;
+      text-decoration: line-through;
+      font-size: 1.1rem;
+      opacity: 0.7;
+    }
+
+    .price-new {
+      font-size: 2rem;
+      font-weight: 900;
+      background: linear-gradient(135deg, #00ff88, #00d4ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-left: 15px;
+    }
+
+    .price-installments {
+      color: #b0bec5;
+      font-size: 1rem;
+      margin-top: 8px;
+    }
+
+    /* Modern buttons */
+    .modern-btn {
+      background: linear-gradient(135deg, #00ff88 0%, #00d4ff 100%);
+      border: none;
+      border-radius: 50px;
+      padding: 18px 40px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #000;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+      margin-top: 20px;
+    }
+
+    .modern-btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, #00d4ff 0%, #0099ff 100%);
+      transition: left 0.3s;
+      z-index: -1;
+    }
+
+    .modern-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(0, 255, 136, 0.4);
+    }
+
+    .modern-btn:hover::before {
+      left: 0;
+    }
+
+    /* Video container */
+    .video-container {
+      text-align: center;
+      margin: 60px 0;
+    }
+
+    .video-wrapper {
+      position: relative;
+      display: inline-block;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .video-wrapper:hover {
+      transform: translateY(-8px) scale(1.02);
+      box-shadow: 0 25px 70px rgba(0, 255, 136, 0.2);
+    }
+
+    .video-wrapper video {
+      max-width: 360px;
+      width: 100%;
+      border-radius: 20px;
+      display: block;
+    }
+
+    /* Features grid */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 30px;
+      margin: 60px 0;
+      padding: 0 20px;
+      max-width: 1200px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .feature-card {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(0, 255, 136, 0.2);
+      border-radius: 20px;
+      padding: 30px;
+      transition: all 0.3s ease;
+      position: relative;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-5px);
+      border-color: rgba(0, 255, 136, 0.5);
+      box-shadow: 0 15px 40px rgba(0, 255, 136, 0.1);
+    }
+
+    .feature-icon {
+      font-size: 3rem;
+      margin-bottom: 20px;
+      background: linear-gradient(135deg, #00ff88, #00d4ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .feature-title {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: #00ff88;
+      margin-bottom: 15px;
+    }
+
+    .feature-description {
+      color: #e0e6ed;
+      line-height: 1.6;
+    }
+
+    /* Benefits section */
+    .benefits {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 30px;
+      margin: 40px 0;
+    }
+
+    .benefit-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(0, 255, 136, 0.1);
+      padding: 12px 20px;
+      border-radius: 25px;
+      border: 1px solid rgba(0, 255, 136, 0.3);
+      font-weight: 600;
+    }
+
+    .benefit-item i {
+      color: #00ff88;
+      font-size: 1.2rem;
+    }
+
+    /* Guarantee section */
+    .guarantee {
+      text-align: center;
+      margin: 80px 0;
+      padding: 40px;
+      background: rgba(0, 255, 136, 0.05);
+      border-radius: 20px;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .guarantee-badge {
+      width: 120px;
+      height: 120px;
+      background: linear-gradient(135deg, #00ff88, #00d4ff);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 20px;
+      font-size: 2rem;
+      font-weight: 900;
+      color: #000;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    /* FAQ Section */
+    .faq-section {
+      max-width: 1000px;
+      margin: 80px auto;
+      padding: 0 20px;
+    }
+
+    .faq-title {
+      font-size: 2.5rem;
+      text-align: center;
+      margin-bottom: 50px;
+      background: linear-gradient(135deg, #00ff88, #00d4ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .faq-item {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(0, 255, 136, 0.2);
+      border-radius: 16px;
+      margin-bottom: 20px;
+      overflow: hidden;
+      transition: all 0.3s ease;
+    }
+
+    .faq-question {
+      padding: 25px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .faq-answer {
+      padding: 0 25px 25px;
+      color: #e0e6ed;
+      line-height: 1.6;
+    }
+
+    /* WhatsApp floating button */
+    .whatsapp-float {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      width: 70px;
+      height: 70px;
+      background: linear-gradient(135deg, #25d366, #128c7e);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 30px rgba(37, 211, 102, 0.4);
+      transition: all 0.3s ease;
+      z-index: 1000;
+      animation: bounce 2s infinite;
+    }
+
+    @keyframes bounce {
+      0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+      40% { transform: translateY(-10px); }
+      60% { transform: translateY(-5px); }
+    }
+
+    .whatsapp-float:hover {
+      transform: scale(1.1);
+      box-shadow: 0 12px 40px rgba(37, 211, 102, 0.6);
+    }
+
+    .whatsapp-float i {
+      font-size: 2rem;
+      color: white;
+    }
+
+    /* Responsive design */
+    @media (max-width: 768px) {
+      .product-grid {
+        grid-template-columns: 1fr;
+        gap: 30px;
+      }
+      
+      .product-card {
+        padding: 30px 20px;
+        margin: 20px;
+      }
+      
+      .features-grid {
+        grid-template-columns: 1fr;
+        padding: 0 15px;
+      }
+      
+      .hero {
+        padding: 60px 15px 30px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .product-card {
+        padding: 20px 15px;
+        margin: 15px;
+      }
+      
+      .modern-btn {
+        padding: 15px 30px;
+        font-size: 1rem;
+      }
+    }
+
+    /* Loading animation for images */
+    .loading-placeholder {
+      background: linear-gradient(90deg, rgba(0,255,136,0.1) 25%, rgba(0,255,136,0.2) 50%, rgba(0,255,136,0.1) 75%);
+      background-size: 200% 100%;
+      animation: loading 1.5s infinite;
+    }
+
+    @keyframes loading {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    .section-title {
+      font-size: 2.5rem;
+      font-weight: 800;
+      text-align: center;
+      margin-bottom: 50px;
+      background: linear-gradient(135deg, #00ff88, #00d4ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+  </style>
+</head>
+<body>
+  <!-- Animated background particles -->
+  <div class="particles" id="particles"></div>
+
+  <div class="content-wrapper">
+    <!-- Hero Section -->
+    <section class="hero">
+      <h1 class="hero-title">TradeAutomatizado</h1>
+      <div class="hero-subtitle">
+        Automatizamos estratégias para você focar no que importa.
+      </div>
+      <div class="hero-description">
+        <strong>Encontre robôs prontos para operar no MetaTrader 5, aumente sua produtividade e alcance resultados consistentes com facilidade!<br>
+        Sua central de robôs para automatizar estratégias e potencializar resultados no mercado financeiro.</strong>
+      </div>
+    </section>
+
+    <!-- FiboPro Product Card -->
+    <section class="product-card">
+      <div class="product-grid">
+        <div>
+          <img src="images/IMAGENSSITE/4dc55bd1-b68b-43c5-85cf-8cc03fc48c6d.jfif" alt="FiboPro Robô" class="product-image">
+        </div>
+        <div class="product-info">
+          <h2><i class="fas fa-rocket"></i> Conheça o FiboPro</h2>
+          <p>
+            O FiboPro é nosso robô mais avançado, desenvolvido com a poderosa <strong>técnica FIMATHE</strong>, que potencializa operações de rompimento no mercado.
+          </p>
+          <p>
+            Simples de operar, rápido para configurar e pronto para buscar resultados consistentes.<br>
+            <strong style="color:#00ff88">Ideal para quem quer automatizar operações com inteligência e segurança.</strong>
+          </p>
+          
+          <div class="price-container">
+            <div style="margin-bottom: 10px;">
+              <span style="color: #b0bec5;">De:</span>
+              <span class="price-old">R$ 620,00</span>
+              <span style="color: #b0bec5;">por apenas</span>
+              <span class="price-new">R$ 345,90</span>
+            </div>
+            <div class="price-installments">à vista ou em até 12x</div>
+          </div>
+
+          <a href="https://pay.kiwify.com.br/0C7ojId" class="modern-btn" target="_blank">
+            <i class="fas fa-shopping-cart"></i>
+            Quero o FiboPro
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Video Section -->
+    <div class="video-container">
+      <div style="display: flex; flex-wrap: wrap; gap: 30px; justify-content: center; align-items: center;">
+        <div class="video-wrapper">
+          <video 
+            src="images/IMAGENSSITE/FIBOPRO.mp4"
+            controls
+            poster="images/IMAGENSSITE/4dc55bd1-b68b-43c5-85cf-8cc03fc48c6d.jfif"
+            style="max-width: 360px; width: 100%; border-radius: 20px;">
+            Seu navegador não suporta vídeo HTML5.
+          </video>
+          <p style="text-align: center; color: #00ff88; font-weight: 600; margin-top: 15px; font-size: 1.1rem;">
+            <i class="fas fa-play-circle"></i> FiboPro - Demonstração
+          </p>
+        </div>
+        
+        <div class="video-wrapper">
+          <video 
+            src="images/IMAGENSSITE/FIBOPRO2.mp4"
+            controls
+            poster="images/IMAGENSSITE/4dc55bd1-b68b-43c5-85cf-8cc03fc48c6d.jfif"
+            style="max-width: 360px; width: 100%; border-radius: 20px;">
+            Seu navegador não suporta vídeo HTML5.
+          </video>
+          <p style="text-align: center; color: #00ff88; font-weight: 600; margin-top: 15px; font-size: 1.1rem;">
+            <i class="fas fa-video"></i> FiboPro - Parte 2
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Features Section -->
+    <section>
+      <h2 class="section-title">Por que usar o FiboPro?</h2>
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon">🚀</div>
+          <div class="feature-title">Entradas Precisas</div>
+          <div class="feature-description">
+            Opera rompimentos com base na <strong>técnica FIMATHE</strong>, entregando entradas precisas com alta taxa de acerto.
+          </div>
+        </div>
+        
+        <div class="feature-card">
+          <div class="feature-icon">🔒</div>
+          <div class="feature-title">Gestão de Risco Inteligente</div>
+          <div class="feature-description">
+            Configurações personalizáveis para proteger seu capital e adaptar ao seu perfil de risco, tornando suas operações mais seguras.
+          </div>
+        </div>
+        
+        <div class="feature-card">
+          <div class="feature-icon">⚙️</div>
+          <div class="feature-title">Totalmente Automático</div>
+          <div class="feature-description">
+            O robô faz tudo sozinho: análise, entrada, gerenciamento de risco e saída.
+          </div>
+        </div>
+        
+        <div class="feature-card">
+          <div class="feature-icon">📈</div>
+          <div class="feature-title">Resultados Consistentes</div>
+          <div class="feature-description">
+            Desenvolvido com foco em consistência, usando gerenciamento conservador.
+          </div>
+        </div>
+      </div>
+
+      <div class="benefits">
+        <div class="benefit-item">
+          <i class="fas fa-check-circle"></i>
+          Simples de usar
+        </div>
+        <div class="benefit-item">
+          <i class="fas fa-shield-alt"></i>
+          Baixo risco
+        </div>
+        <div class="benefit-item">
+          <i class="fas fa-cogs"></i>
+          Configurações ajustáveis
+        </div>
+      </div>
+    </section>
+
+    <!-- How it works -->
+    <section class="product-card" style="text-align: center;">
+      <h2 style="margin-bottom: 30px;"><i class="fas fa-info-circle"></i> Como Funciona</h2>
+      <p style="font-size: 1.2rem; line-height: 1.8;">
+        O FiboPro traça zonas automáticas no gráfico e entra em rompimentos estratégicos.<br>
+        O Take Profit e Stop Loss são baseados na estrutura das zonas, garantindo segurança e eficiência.
+      </p>
+    </section>
+
+    <!-- Trend Robot Section -->
+    <section class="product-card">
+      <div class="product-grid">
+        <div class="product-info">
+          <h2><i class="fas fa-chart-line"></i> Robô de Tendência</h2>
+          <div style="font-size: 1.1rem; line-height: 1.7; color: #e0e6ed;">
+            O <strong>Robô de Tendência</strong> automatiza operações aproveitando os principais movimentos do mercado.<br>
+            Sua estratégia combina Médias Móveis High/Low para identificar oportunidades de compra e venda em tendência.<br><br>
+            O robô faz toda a análise e execução das ordens, com gestão de risco inteligente (stop loss dinâmico).<br>
+            É totalmente configurável, permite ajustar direção das operações, filtros e gerenciamento do risco.<br>
+            Ideal para quem busca praticidade e consistência no MetaTrader 5, especialmente em ativos como <strong style="color:#00ff88;">XAUUSD</strong>.
+          </div>
+          
+          <div class="price-container">
+            <div style="margin-bottom: 10px;">
+              <span style="color: #b0bec5;">De:</span>
+              <span class="price-old">R$ 290,00</span>
+              <span style="color: #b0bec5;">por</span>
+              <span class="price-new">R$ 119,90</span>
+            </div>
+            <div class="price-installments">à vista ou em até 12x</div>
+          </div>
+
+          <a href="https://pay.kiwify.com.br/FMRuRsj" class="modern-btn" target="_blank">
+            <i class="fas fa-shopping-cart"></i>
+            Quero esse robô
+          </a>
+        </div>
+        <div>
+          <img src="images/IMAGENSSITE/robomoving.png" alt="Robô de Tendência" class="product-image">
+        </div>
+      </div>
+    </section>
+
+    <!-- Results Chart -->
+    <div class="video-container">
+      <img src="images/IMAGENSSITE/MOVEIS 1.png" alt="Consistência do Robô de Médias Móveis" style="width: 100%; max-width: 640px; border-radius: 18px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);">
+      <p style="text-align: center; color: #e0e6ed; font-size: 1.1rem; margin-top: 20px;">
+        Consistência do Robô de Tendência ao longo de 7 meses operando <strong>XAUUSD</strong> (também pode ser usado em outros ativos).
+      </p>
+    </div>
+
+    <!-- Guarantee Section -->
+    <section class="guarantee">
+      <div class="guarantee-badge">
+        7<br>DIAS
+      </div>
+      <h3 style="color: #00ff88; font-size: 1.5rem; margin-bottom: 10px;">Garantia Incondicional</h3>
+      <p style="color: #e0e6ed;">Se não gostar, devolvemos seu dinheiro!</p>
+    </section>
+
+    <!-- FAQ Section -->
+    <section class="faq-section">
+      <h2 class="faq-title">Perguntas Frequentes</h2>
+      
+      <div class="faq-item">
+        <div class="faq-question">
+          <span>Funciona em qual plataforma?</span>
+          <i class="fas fa-chevron-down"></i>
+        </div>
+        <div class="faq-answer">
+          MetaTrader 5 (MT5).
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <span>O robô funciona em quantas contas?</span>
+          <i class="fas fa-chevron-down"></i>
+        </div>
+        <div class="faq-answer">
+          O robô está licenciado para funcionar em apenas uma conta. Caso queira usar em contas adicionais, há um custo adicional por licença extra.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <span>Recebo atualizações?</span>
+          <i class="fas fa-chevron-down"></i>
+        </div>
+        <div class="faq-answer">
+          Sim! Você terá acesso às versões atualizadas sem custo.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <span>Tem suporte?</span>
+          <i class="fas fa-chevron-down"></i>
+        </div>
+        <div class="faq-answer">
+          Sim, suporte via WhatsApp após a compra.
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- WhatsApp Float Button -->
+  <a href="https://wa.me/5572988816164" class="whatsapp-float" target="_blank" title="Falar no WhatsApp">
+    <i class="fab fa-whatsapp"></i>
+  </a>
+
+  <script>
+    // Create animated particles
+    function createParticles() {
+      const particlesContainer = document.getElementById('particles');
+      const particleCount = 50;
+
+      for (let i = 0; i < particleCount; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'particle';
+        particle.style.left = Math.random() * 100 + '%';
+        particle.style.animationDelay = Math.random() * 8 + 's';
+        particle.style.animationDuration = (Math.random() * 3 + 5) + 's';
+        particlesContainer.appendChild(particle);
+      }
+    }
+
+    // Initialize particles on load
+    document.addEventListener('DOMContentLoaded', function() {
+      createParticles();
+
+      // Smooth scrolling for anchor links
+      document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function (e) {
+          e.preventDefault();
+          document.querySelector(this.getAttribute('href')).scrollIntoView({
+            behavior: 'smooth'
+          });
+        });
+      });
+
+      // FAQ accordion functionality
+      document.querySelectorAll('.faq-question').forEach(question => {
+        question.addEventListener('click', function() {
+          const faqItem = this.parentElement;
+          const answer = faqItem.querySelector('.faq-answer');
+          const icon = this.querySelector('i');
+          
+          // Toggle active state
+          faqItem.classList.toggle('active');
+          
+          if (faqItem.classList.contains('active')) {
+            answer.style.maxHeight = answer.scrollHeight + 'px';
+            answer.style.opacity = '1';
+            icon.style.transform = 'rotate(180deg)';
+            faqItem.style.borderColor = 'rgba(0, 255, 136, 0.5)';
+          } else {
+            answer.style.maxHeight = '0';
+            answer.style.opacity = '0';
+            icon.style.transform = 'rotate(0deg)';
+            faqItem.style.borderColor = 'rgba(0, 255, 136, 0.2)';
+          }
+        });
+      });
+
+      // Initialize FAQ answers as closed
+      document.querySelectorAll('.faq-answer').forEach(answer => {
+        answer.style.maxHeight = '0';
+        answer.style.opacity = '0';
+        answer.style.transition = 'all 0.3s ease';
+        answer.style.overflow = 'hidden';
+      });
+
+      // Initialize FAQ icons
+      document.querySelectorAll('.faq-question i').forEach(icon => {
+        icon.style.transition = 'transform 0.3s ease';
+      });
+
+      // Intersection Observer for animations
+      const observerOptions = {
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px'
+      };
+
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.style.opacity = '1';
+            entry.target.style.transform = 'translateY(0)';
+          }
+        });
+      }, observerOptions);
+
+      // Observe elements for scroll animations
+      document.querySelectorAll('.product-card, .feature-card, .faq-item').forEach(el => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(30px)';
+        el.style.transition = 'all 0.6s cubic-bezier(0.4, 0, 0.2, 1)';
+        observer.observe(el);
+      });
+
+      // Add loading effect to placeholder images
+      document.querySelectorAll('.loading-placeholder').forEach(placeholder => {
+        placeholder.addEventListener('click', function() {
+          this.innerHTML = '<i class="fas fa-spinner fa-spin" style="font-size: 3rem; color: #00ff88;"></i>';
+          setTimeout(() => {
+            this.innerHTML = '<div style="text-align: center; color: #00ff88;"><i class="fas fa-image" style="font-size: 4rem; margin-bottom: 10px; opacity: 0.5;"></i><br>Imagem carregaria aqui</div>';
+          }, 2000);
+        });
+      });
+
+      // Add hover effects to buttons
+      document.querySelectorAll('.modern-btn').forEach(btn => {
+        btn.addEventListener('mouseenter', function() {
+          this.style.transform = 'translateY(-3px) scale(1.05)';
+        });
+        
+        btn.addEventListener('mouseleave', function() {
+          this.style.transform = 'translateY(0) scale(1)';
+        });
+      });
+
+      // Parallax effect for hero section
+      window.addEventListener('scroll', () => {
+        const scrolled = window.pageYOffset;
+        const hero = document.querySelector('.hero');
+        if (hero) {
+          hero.style.transform = `translateY(${scrolled * 0.3}px)`;
+        }
+      });
+
+      // Dynamic particle generation
+      setInterval(() => {
+        if (document.querySelectorAll('.particle').length < 50) {
+          const particle = document.createElement('div');
+          particle.className = 'particle';
+          particle.style.left = Math.random() * 100 + '%';
+          particle.style.animationDelay = '0s';
+          particle.style.animationDuration = (Math.random() * 3 + 5) + 's';
+          document.getElementById('particles').appendChild(particle);
+          
+          // Remove particle after animation
+          setTimeout(() => {
+            if (particle.parentNode) {
+              particle.parentNode.removeChild(particle);
+            }
+          }, 8000);
+        }
+      }, 3000);
+    });
+
+    // Add custom cursor effect
+    document.addEventListener('mousemove', (e) => {
+      const cursor = document.querySelector('.custom-cursor');
+      if (!cursor) {
+        const newCursor = document.createElement('div');
+        newCursor.className = 'custom-cursor';
+        newCursor.style.cssText = `
+          position: fixed;
+          width: 20px;
+          height: 20px;
+          background: rgba(0, 255, 136, 0.3);
+          border-radius: 50%;
+          pointer-events: none;
+          z-index: 9999;
+          transition: transform 0.1s ease;
+          mix-blend-mode: difference;
+        `;
+        document.body.appendChild(newCursor);
+      }
+      
+      const actualCursor = document.querySelector('.custom-cursor');
+      actualCursor.style.left = e.clientX - 10 + 'px';
+      actualCursor.style.top = e.clientY - 10 + 'px';
+    });
+
+    // Add click ripple effect
+    document.addEventListener('click', (e) => {
+      const ripple = document.createElement('div');
+      ripple.style.cssText = `
+        position: fixed;
+        width: 30px;
+        height: 30px;
+        background: rgba(0, 255, 136, 0.5);
+        border-radius: 50%;
+        pointer-events: none;
+        z-index: 9998;
+        left: ${e.clientX - 15}px;
+        top: ${e.clientY - 15}px;
+        animation: ripple 0.6s ease-out forwards;
+      `;
+      
+      if (!document.querySelector('#ripple-style')) {
+        const style = document.createElement('style');
+        style.id = 'ripple-style';
+        style.textContent = `
+          @keyframes ripple {
+            0% { transform: scale(0); opacity: 1; }
+            100% { transform: scale(4); opacity: 0; }
+          }
+        `;
+        document.head.appendChild(style);
+      }
+      
+      document.body.appendChild(ripple);
+      setTimeout(() => ripple.remove(), 600);
+    });
+  </script>
+
+  <style>
+    /* Additional responsive styles */
+    @media (max-width: 1200px) {
+      .product-grid {
+        grid-template-columns: 280px 1fr;
+        gap: 30px;
+      }
+    }
+
+    @media (max-width: 992px) {
+      .product-grid {
+        grid-template-columns: 250px 1fr;
+        gap: 25px;
+      }
+      
+      .product-card {
+        padding: 35px 25px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .product-grid {
+        grid-template-columns: 1fr;
+        gap: 25px;
+        text-align: center;
+      }
+      
+      .hero-title {
+        font-size: 2.5rem;
+      }
+      
+      .features-grid {
+        grid-template-columns: 1fr;
+        gap: 25px;
+      }
+      
+      .benefits {
+        justify-content: center;
+        gap: 15px;
+      }
+      
+      .benefit-item {
+        padding: 10px 16px;
+        font-size: 0.95rem;
+      }
+
+      /* Video responsiveness */
+      .video-container > div {
+        flex-direction: column;
+        gap: 20px;
+      }
+      
+      .video-wrapper video {
+        max-width: 320px;
+      }
+    }
+
+    @media (max-width: 576px) {
+      .product-card {
+        margin: 20px 10px;
+        padding: 25px 20px;
+      }
+      
+      .hero {
+        padding: 50px 15px 30px;
+      }
+      
+      .hero-title {
+        font-size: 2rem;
+      }
+      
+      .modern-btn {
+        padding: 15px 25px;
+        font-size: 1rem;
+        width: 100%;
+        justify-content: center;
+      }
+      
+      .price-new {
+        font-size: 1.7rem;
+      }
+      
+      .feature-card {
+        padding: 25px 20px;
+      }
+      
+      .faq-section {
+        padding: 0 15px;
+      }
+      
+      .whatsapp-float {
+        width: 60px;
+        height: 60px;
+        bottom: 20px;
+        right: 20px;
+      }
+      
+      .whatsapp-float i {
+        font-size: 1.8rem;
+      }
+    }
+
+    /* Enhanced animations */
+    .hero-title {
+      animation: titleGlow 3s ease-in-out infinite alternate, slideInDown 1s ease-out;
+    }
+
+    .hero-subtitle, .hero-description {
+      animation: slideInUp 1s ease-out 0.3s both;
+    }
+
+    @keyframes slideInDown {
+      0% {
+        opacity: 0;
+        transform: translateY(-30px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes slideInUp {
+      0% {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Scrollbar styling */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: rgba(0, 0, 0, 0.1);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(135deg, #00ff88, #00d4ff);
+      border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: linear-gradient(135deg, #00d4ff, #0099ff);
+    }
+
+    /* Selection styling */
+    ::selection {
+      background: rgba(0, 255, 136, 0.3);
+      color: white;
+    }
+
+    ::-moz-selection {
+      background: rgba(0, 255, 136, 0.3);
+      color: white;
+    }
+  </style>
+</body>
+</html>
